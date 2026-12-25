@@ -43,8 +43,8 @@ bash scripts/smoke.sh http://localhost:3000
 ### Node 版本
 
 正式環境的 Node 版本**只由 `apps/api/Dockerfile` 開頭的 `ARG NODE_VERSION` 決定**
-（建置與執行兩個階段共用），目前是 `26.13.1`。本機用根目錄的 `.nvmrc`，
-`package.json` 的 `engines` 是 `>=26.13.1`（版本太舊時 npm 會警告）。
+（建置與執行兩個階段共用），目前是 `26.15.1`。本機用根目錄的 `.nvmrc`，
+`package.json` 的 `engines` 是 `>=26.15.1`（版本太舊時 npm 會警告）。
 
 - **要升級：** `NODE_VERSION`、`.nvmrc`、`engines` 三處一起改，`@types/node` 的大版本跟著換。
   Node 的安全更新通常一次修好幾條版本線，看 <https://nodejs.org/en/blog/vulnerability>
@@ -61,6 +61,13 @@ bash scripts/smoke.sh http://localhost:3000
   HTTPS 伺服器洩漏其他連線的記憶體 CVE-2026-123864 等）。同一條 26 線的修補版，npm 一樣是 11.20.0、
   lockfile 只改了 `engines`。在 26.13.1 上跑過：後端整套 377 條（開 `--trace-deprecation` 沒有警告，
   凌晨跑 27 分鐘）、前端 261 條、型別檢查、建置、`dist/index.js` 啟動加冒煙測試、Google 套件載入與 JWT、對外 TLS。
+- **2026-12-25 從 26.13.1 升到 26.15.1**（12/09 的 26.15.0 是安全更新：TLS 重新協商後沒有重設 authorized
+  CVE-2026-143942、HTTP/2 讀檔時 FileHandle 被提早釋放 CVE-2026-143941 等；26.15.1 是其後的修補版）。
+  npm 變成 11.21.3，lockfile 只改了 `engines`。在 26.15.1 上跑過：後端整套 407 條（406 過、1 略過、0 失敗，
+  開 `--trace-deprecation` 沒有警告，28 分鐘）、前端 347 條、型別檢查、lint、建置、`dist/index.js` 啟動加冒煙測試。
+  ⚠️ 需要真的辨識服務的稿紙逐格辨識測試**沒跑到**（那台 Mac 沒有 Python 環境，自動略過）。
+  當天部署為 revision `udn-writing-test-00019-757`（映像檔 `d407c02`），線上冒煙測試 4/4；
+  前一版（26.13.1）是 `udn-writing-test-00018-k22`（映像檔 `03adb43`）。
 - **Node 26 出問題時，優先改用 24.22.3，不要退回 Node 20。** 退回 `00014-wwc` 等於回到沒有修補的版本。
   `NODE_VERSION`、`.nvmrc`、`engines` 改成 `24.22.3`，`@types/node` 換成 `^24`，重新 `npm run deploy`。
   24.22.3 是 2026-11-11 那次安全更新的 24 版（與 26.13.1 同一批）。
